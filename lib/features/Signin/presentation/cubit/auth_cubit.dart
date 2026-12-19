@@ -1,12 +1,23 @@
 import 'package:flutter_bloc/flutter_bloc.dart';
 import '../../../../core/errors/failures.dart';
+import '../../domain/entities/user_entity.dart';
+import '../../domain/repositories/auth_repository.dart';
 import '../../domain/usecases/login_usecase.dart';
 import 'auth_state.dart';
 
 class AuthCubit extends Cubit<AuthState> {
   final LoginUseCase loginUseCase;
+  final AuthRepository authRepository;
 
-  AuthCubit({required this.loginUseCase}) : super(const AuthInitial());
+  AuthCubit({
+    required this.loginUseCase,
+    required this.authRepository,
+    UserEntity? initialUser,
+  }) : super(
+          initialUser != null
+              ? AuthAuthenticated(initialUser)
+              : const AuthInitial(),
+        );
 
   Future<void> login({
     required String username,
@@ -26,7 +37,8 @@ class AuthCubit extends Cubit<AuthState> {
     }
   }
 
-  void logout() {
+  Future<void> logout() async {
+    await authRepository.logout();
     emit(const AuthInitial());
   }
 }

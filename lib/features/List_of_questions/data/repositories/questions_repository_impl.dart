@@ -12,6 +12,7 @@ class QuestionsRepositoryImpl implements QuestionsRepository {
   Future<AuditWithQuestions> createAudit({
     required int auditorId,
     required String auditorName,
+    String auditorUsername = '',
     required int departmentId,
     required String departmentName,
     required int processId,
@@ -22,6 +23,7 @@ class QuestionsRepositoryImpl implements QuestionsRepository {
     return localDataSource.createAudit(
       auditorId: auditorId,
       auditorName: auditorName,
+      auditorUsername: auditorUsername,
       departmentId: departmentId,
       departmentName: departmentName,
       processId: processId,

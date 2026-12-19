@@ -5,6 +5,7 @@ class AuditEntity extends Equatable {
   final String auditNumber;
   final int auditorId;
   final String auditorName;
+  final String auditorUsername;
   final int departmentId;
   final String departmentName;
   final int processId;
@@ -14,6 +15,8 @@ class AuditEntity extends Equatable {
   final String actualDate;
   final String auditeeName;
   final String status;
+  final String auditCycle;
+  final String syncStatus;
   final String createdAt;
   final String updatedAt;
 
@@ -22,6 +25,7 @@ class AuditEntity extends Equatable {
     required this.auditNumber,
     required this.auditorId,
     required this.auditorName,
+    this.auditorUsername = '',
     required this.departmentId,
     required this.departmentName,
     required this.processId,
@@ -31,6 +35,8 @@ class AuditEntity extends Equatable {
     required this.actualDate,
     required this.auditeeName,
     required this.status,
+    this.auditCycle = '2026-H1',
+    this.syncStatus = 'pending',
     required this.createdAt,
     required this.updatedAt,
   });
@@ -40,6 +46,7 @@ class AuditEntity extends Equatable {
     String? auditNumber,
     int? auditorId,
     String? auditorName,
+    String? auditorUsername,
     int? departmentId,
     String? departmentName,
     int? processId,
@@ -49,6 +56,8 @@ class AuditEntity extends Equatable {
     String? actualDate,
     String? auditeeName,
     String? status,
+    String? auditCycle,
+    String? syncStatus,
     String? createdAt,
     String? updatedAt,
   }) {
@@ -57,6 +66,7 @@ class AuditEntity extends Equatable {
       auditNumber: auditNumber ?? this.auditNumber,
       auditorId: auditorId ?? this.auditorId,
       auditorName: auditorName ?? this.auditorName,
+      auditorUsername: auditorUsername ?? this.auditorUsername,
       departmentId: departmentId ?? this.departmentId,
       departmentName: departmentName ?? this.departmentName,
       processId: processId ?? this.processId,
@@ -66,6 +76,8 @@ class AuditEntity extends Equatable {
       actualDate: actualDate ?? this.actualDate,
       auditeeName: auditeeName ?? this.auditeeName,
       status: status ?? this.status,
+      auditCycle: auditCycle ?? this.auditCycle,
+      syncStatus: syncStatus ?? this.syncStatus,
       createdAt: createdAt ?? this.createdAt,
       updatedAt: updatedAt ?? this.updatedAt,
     );
@@ -77,6 +89,7 @@ class AuditEntity extends Equatable {
         auditNumber,
         auditorId,
         auditorName,
+        auditorUsername,
         departmentId,
         departmentName,
         processId,
@@ -86,6 +99,8 @@ class AuditEntity extends Equatable {
         actualDate,
         auditeeName,
         status,
+        auditCycle,
+        syncStatus,
         createdAt,
         updatedAt,
       ];

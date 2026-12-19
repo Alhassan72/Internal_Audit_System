@@ -1,4 +1,5 @@
 import 'package:equatable/equatable.dart';
+import '../../../../core/sync/server_sync_models.dart';
 import '../../domain/entities/department_entity.dart';
 import '../../domain/entities/process_entity.dart';
 
@@ -21,6 +22,7 @@ class SelectionLoaded extends SelectionState {
   final List<DepartmentEntity> departments;
   final DepartmentEntity? selectedDepartment;
   final ProcessEntity? selectedProcess;
+  final Map<int, LockedProcessInfo> lockedProcesses;
   final String plannedDate;
   final String searchQuery;
 
@@ -28,6 +30,7 @@ class SelectionLoaded extends SelectionState {
     required this.departments,
     required this.selectedDepartment,
     required this.selectedProcess,
+    this.lockedProcesses = const {},
     required this.plannedDate,
     this.searchQuery = '',
   });
@@ -45,6 +48,7 @@ class SelectionLoaded extends SelectionState {
     List<DepartmentEntity>? departments,
     DepartmentEntity? selectedDepartment,
     ProcessEntity? selectedProcess,
+    Map<int, LockedProcessInfo>? lockedProcesses,
     bool clearProcess = false,
     String? plannedDate,
     String? searchQuery,
@@ -54,6 +58,7 @@ class SelectionLoaded extends SelectionState {
       selectedDepartment: selectedDepartment ?? this.selectedDepartment,
       selectedProcess:
           clearProcess ? null : (selectedProcess ?? this.selectedProcess),
+      lockedProcesses: lockedProcesses ?? this.lockedProcesses,
       plannedDate: plannedDate ?? this.plannedDate,
       searchQuery: searchQuery ?? this.searchQuery,
     );
@@ -64,6 +69,7 @@ class SelectionLoaded extends SelectionState {
         departments,
         selectedDepartment,
         selectedProcess,
+        lockedProcesses,
         plannedDate,
         searchQuery,
       ];

@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import '../../../../core/strings/app_strings.dart';
+import '../../../../core/sync/server_sync_models.dart';
 import '../../../../core/utils/app_theme.dart';
 import '../../../../core/utils/responsive_helper.dart';
 import '../../domain/entities/process_entity.dart';
@@ -7,12 +8,14 @@ import '../../domain/entities/process_entity.dart';
 class ProcessGrid extends StatelessWidget {
   final List<ProcessEntity> processes;
   final ProcessEntity? selectedProcess;
+  final Map<int, LockedProcessInfo> lockedProcesses;
   final ValueChanged<ProcessEntity> onSelect;
 
   const ProcessGrid({
     super.key,
     required this.processes,
     required this.selectedProcess,
+    this.lockedProcesses = const {},
     required this.onSelect,
   });
 
@@ -42,24 +45,30 @@ class ProcessGrid extends StatelessWidget {
           spacing: spacing,
           runSpacing: spacing,
           children: processes.map((process) {
-            final isSelected = selectedProcess?.id == process.id;
+            final lockInfo = lockedProcesses[process.id];
+            final isLocked = lockInfo != null;
+            final isSelected = !isLocked && selectedProcess?.id == process.id;
             return SizedBox(
               width: itemWidth,
               child: InkWell(
-                onTap: () => onSelect(process),
+                onTap: isLocked ? null : () => onSelect(process),
                 borderRadius: BorderRadius.circular(12),
                 child: AnimatedContainer(
                   duration: const Duration(milliseconds: 160),
                   padding: const EdgeInsets.all(16),
                   decoration: BoxDecoration(
-                    color: isSelected
-                        ? AppColors.primaryMaroonLight
-                        : Colors.white,
+                    color: isLocked
+                        ? const Color(0xFFF3F4F6)
+                        : (isSelected
+                            ? AppColors.primaryMaroonLight
+                            : Colors.white),
                     borderRadius: BorderRadius.circular(12),
                     border: Border.all(
-                      color: isSelected
-                          ? AppColors.primaryMaroon
-                          : AppColors.border,
+                      color: isLocked
+                          ? AppColors.borderStrong
+                          : (isSelected
+                              ? AppColors.primaryMaroon
+                              : AppColors.border),
                       width: isSelected ? 1.6 : 1,
                     ),
                   ),
@@ -79,9 +88,11 @@ class ProcessGrid extends StatelessWidget {
                                   style: TextStyle(
                                     fontWeight: FontWeight.bold,
                                     fontSize: 14,
-                                    color: isSelected
-                                        ? AppColors.primaryMaroon
-                                        : AppColors.textPrimary,
+                                    color: isLocked
+                                        ? AppColors.textSecondary
+                                        : (isSelected
+                                            ? AppColors.primaryMaroon
+                                            : AppColors.textPrimary),
                                   ),
                                 ),
                                 Container(
@@ -103,11 +114,32 @@ class ProcessGrid extends StatelessWidget {
                                     ),
                                   ),
                                 ),
+                                if (isLocked)
+                                  Container(
+                                    padding: const EdgeInsets.symmetric(
+                                      horizontal: 8,
+                                      vertical: 3,
+                                    ),
+                                    decoration: BoxDecoration(
+                                      color: AppColors.dangerRedBg,
+                                      borderRadius: BorderRadius.circular(6),
+                                    ),
+                                    child: Text(
+                                      'مقفولة — ${lockInfo.auditorName}',
+                                      style: const TextStyle(
+                                        fontSize: 10.5,
+                                        fontWeight: FontWeight.bold,
+                                        color: AppColors.dangerRed,
+                                      ),
+                                    ),
+                                  ),
                               ],
                             ),
                             const SizedBox(height: 6),
                             Text(
-                              process.description,
+                              isLocked
+                                  ? 'الحالة: ${lockInfo.status} (${lockInfo.auditNumber})'
+                                  : process.description,
                               style: const TextStyle(
                                 fontSize: 12,
                                 color: AppColors.textSecondary,
@@ -120,13 +152,17 @@ class ProcessGrid extends StatelessWidget {
                       ),
                       const SizedBox(width: 12),
                       Icon(
-                        isSelected
-                            ? Icons.check_circle
-                            : Icons.arrow_back_ios_new_rounded,
-                        size: isSelected ? 22 : 16,
-                        color: isSelected
-                            ? AppColors.primaryMaroon
-                            : AppColors.textMuted,
+                        isLocked
+                            ? Icons.lock_outline
+                            : (isSelected
+                                ? Icons.check_circle
+                                : Icons.arrow_back_ios_new_rounded),
+                        size: isLocked ? 20 : (isSelected ? 22 : 16),
+                        color: isLocked
+                            ? AppColors.dangerRed
+                            : (isSelected
+                                ? AppColors.primaryMaroon
+                                : AppColors.textMuted),
                       ),
                     ],
                   ),

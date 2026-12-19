@@ -1,6 +1,7 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:review/core/utils/arabic_pdf_service.dart';
 import 'package:review/features/Audit_Report/domain/entities/audit_report_entity.dart';
+import 'package:review/features/Corrective_Action/domain/entities/corrective_action_entity.dart';
 import 'package:review/features/List_of_questions/domain/entities/audit_entity.dart';
 import 'package:review/features/List_of_questions/domain/entities/question_item_entity.dart';
 
@@ -95,5 +96,37 @@ void main() {
 
     expect(bytes, isNotEmpty);
     expect(String.fromCharCodes(bytes.take(5)), '%PDF-');
+  });
+
+  test('ArabicPdfService generates valid Corrective Action & Log PDFs', () async {
+    const car = CorrectiveActionEntity(
+      id: 1,
+      auditId: 1,
+      requestNumber: '1001',
+      requestDate: '2026/12/19',
+      sourceInternalAudit: true,
+      sourceInternalAuditNo: 'IA-2026-001',
+      nonConformityDescription: 'عدم مطابقة أحد متطلبات الجودة',
+      requesterName: 'م. أحمد محمود عبد الله',
+      responsiblePerson: 'مسؤول إدارة الإنتاج',
+      expectedDate: '2026/12/28',
+      followupDate1: '2026/12/26',
+      followupStatus: 'effective',
+      managerOpinion: 'approved',
+      createdAt: '2026-12-19',
+      updatedAt: '2026-12-19',
+    );
+
+    final carBytes = await ArabicPdfService.generateCorrectiveActionPdf(
+      request: car,
+    );
+    expect(carBytes, isNotEmpty);
+    expect(String.fromCharCodes(carBytes.take(5)), '%PDF-');
+
+    final logBytes = await ArabicPdfService.generateCorrectiveActionsLogPdf(
+      requests: const [car],
+    );
+    expect(logBytes, isNotEmpty);
+    expect(String.fromCharCodes(logBytes.take(5)), '%PDF-');
   });
 }

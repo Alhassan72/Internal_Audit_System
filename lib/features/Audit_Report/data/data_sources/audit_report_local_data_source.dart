@@ -1,4 +1,7 @@
+import 'dart:async';
+
 import '../../../../core/database/app_database.dart';
+import '../../../../core/sync/server_sync_service.dart';
 import '../../../List_of_questions/domain/entities/audit_entity.dart';
 import '../../domain/entities/audit_report_entity.dart';
 import '../models/audit_report_model.dart';
@@ -17,8 +20,9 @@ abstract class AuditReportLocalDataSource {
 
 class AuditReportLocalDataSourceImpl implements AuditReportLocalDataSource {
   final AppDatabase database;
+  final ServerSyncService? syncService;
 
-  const AuditReportLocalDataSourceImpl(this.database);
+  const AuditReportLocalDataSourceImpl(this.database, [this.syncService]);
 
   @override
   Future<AuditReportModel> loadOrInitReport({
@@ -90,12 +94,17 @@ class AuditReportLocalDataSourceImpl implements AuditReportLocalDataSource {
         'audits',
         {
           'status': completeAudit ? 'مكتملة' : 'تقرير المراجعة قيد التنفيذ',
+          'sync_status': 'pending',
           'updated_at': nowIso,
         },
         where: 'id = ?',
         whereArgs: [model.auditId],
       );
     });
+
+    if (syncService != null) {
+      unawaited(syncService!.pushAuditToServer(model.auditId));
+    }
 
     final rows = await db.query(
       'audit_reports',

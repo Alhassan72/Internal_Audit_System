@@ -1,4 +1,7 @@
+import 'dart:async';
+
 import '../../../../core/database/app_database.dart';
+import '../../../../core/sync/server_sync_service.dart';
 import '../../domain/entities/audit_entity.dart';
 import '../../domain/entities/question_item_entity.dart';
 import '../../domain/repositories/questions_repository.dart';
@@ -9,6 +12,7 @@ abstract class QuestionsLocalDataSource {
   Future<AuditWithQuestions> createAudit({
     required int auditorId,
     required String auditorName,
+    String auditorUsername = '',
     required int departmentId,
     required String departmentName,
     required int processId,
@@ -29,13 +33,15 @@ abstract class QuestionsLocalDataSource {
 
 class QuestionsLocalDataSourceImpl implements QuestionsLocalDataSource {
   final AppDatabase database;
+  final ServerSyncService? syncService;
 
-  const QuestionsLocalDataSourceImpl(this.database);
+  const QuestionsLocalDataSourceImpl(this.database, [this.syncService]);
 
   @override
   Future<AuditWithQuestions> createAudit({
     required int auditorId,
     required String auditorName,
+    String auditorUsername = '',
     required int departmentId,
     required String departmentName,
     required int processId,
@@ -46,16 +52,24 @@ class QuestionsLocalDataSourceImpl implements QuestionsLocalDataSource {
     final db = await database.database;
     final now = DateTime.now();
     final nowIso = now.toIso8601String();
+    final cycle = (await syncService?.getCurrentCycle()) ?? '2026-H1';
 
     final countRows = await db.rawQuery('SELECT COUNT(*) AS cnt FROM audits');
     final nextSeq = ((countRows.first['cnt'] as int?) ?? 0) + 1;
+    final prefix = auditorUsername.isNotEmpty
+        ? auditorUsername.toUpperCase().substring(
+            0,
+            auditorUsername.length >= 2 ? 2 : 1,
+          )
+        : 'IA';
     final auditNumber =
-        'IA-${now.year}-${nextSeq.toString().padLeft(3, '0')}';
+        '$prefix-${now.year}-${nextSeq.toString().padLeft(3, '0')}';
 
     final auditModel = AuditModel(
       auditNumber: auditNumber,
       auditorId: auditorId,
       auditorName: auditorName,
+      auditorUsername: auditorUsername,
       departmentId: departmentId,
       departmentName: departmentName,
       processId: processId,
@@ -65,6 +79,8 @@ class QuestionsLocalDataSourceImpl implements QuestionsLocalDataSource {
       actualDate: plannedDate,
       auditeeName: '',
       status: 'قائمة الأسئلة قيد التنفيذ',
+      auditCycle: cycle,
+      syncStatus: 'pending',
       createdAt: nowIso,
       updatedAt: nowIso,
     );
@@ -72,7 +88,6 @@ class QuestionsLocalDataSourceImpl implements QuestionsLocalDataSource {
     final auditId = await db.insert('audits', auditModel.toMap());
     final savedAudit = auditModel.copyWith(id: auditId);
 
-    // Seed one blank first item ready for input
     const initialItem = QuestionItemModel(
       itemNumber: 1,
       requirement: '',
@@ -81,6 +96,10 @@ class QuestionsLocalDataSourceImpl implements QuestionsLocalDataSource {
     );
     final itemId = await db.insert('question_items', initialItem.toMap(auditId));
     final savedItem = initialItem.copyWith(id: itemId, auditId: auditId);
+
+    if (syncService != null) {
+      unawaited(syncService!.pushAuditToServer(auditId));
+    }
 
     return AuditWithQuestions(audit: savedAudit, items: [savedItem]);
   }
@@ -114,7 +133,9 @@ class QuestionsLocalDataSourceImpl implements QuestionsLocalDataSource {
   }) async {
     final db = await database.database;
     final nowIso = DateTime.now().toIso8601String();
-    final updatedAudit = AuditModel.fromEntity(audit.copyWith(updatedAt: nowIso));
+    final updatedAudit = AuditModel.fromEntity(
+      audit.copyWith(updatedAt: nowIso, syncStatus: 'pending'),
+    );
 
     final auditId = updatedAudit.id!;
     await db.transaction((txn) async {
@@ -138,6 +159,10 @@ class QuestionsLocalDataSourceImpl implements QuestionsLocalDataSource {
         await txn.insert('question_items', normalized.toMap(auditId));
       }
     });
+
+    if (syncService != null) {
+      unawaited(syncService!.pushAuditToServer(auditId));
+    }
 
     return loadAuditById(auditId);
   }

@@ -15,6 +15,7 @@ abstract class QuestionsRepository {
   Future<AuditWithQuestions> createAudit({
     required int auditorId,
     required String auditorName,
+    String auditorUsername = '',
     required int departmentId,
     required String departmentName,
     required int processId,

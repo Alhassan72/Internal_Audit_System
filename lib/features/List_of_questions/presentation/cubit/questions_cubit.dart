@@ -17,6 +17,7 @@ class QuestionsCubit extends Cubit<QuestionsState> {
   Future<void> startNewAudit({
     required int auditorId,
     required String auditorName,
+    String auditorUsername = '',
     required int departmentId,
     required String departmentName,
     required int processId,
@@ -29,6 +30,7 @@ class QuestionsCubit extends Cubit<QuestionsState> {
       final result = await createOrLoadAuditUseCase.create(
         auditorId: auditorId,
         auditorName: auditorName,
+        auditorUsername: auditorUsername,
         departmentId: departmentId,
         departmentName: departmentName,
         processId: processId,

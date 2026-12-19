@@ -3,13 +3,14 @@ import '../strings/app_strings.dart';
 import '../utils/app_theme.dart';
 import 'giza_logo.dart';
 
-enum SidebarSection { home, newAudit, myAudits }
+enum SidebarSection { home, newAudit, myAudits, correctiveActionsLog }
 
 class AppSidebar extends StatelessWidget {
   final String userFullName;
   final String userTitle;
   final SidebarSection activeSection;
   final ValueChanged<SidebarSection> onSelectSection;
+  final VoidCallback? onOpenServerSettings;
   final VoidCallback onLogout;
 
   const AppSidebar({
@@ -18,6 +19,7 @@ class AppSidebar extends StatelessWidget {
     required this.userTitle,
     required this.activeSection,
     required this.onSelectSection,
+    this.onOpenServerSettings,
     required this.onLogout,
   });
 
@@ -143,6 +145,21 @@ class AppSidebar extends StatelessWidget {
                   isActive: activeSection == SidebarSection.myAudits,
                   onTap: () => onSelectSection(SidebarSection.myAudits),
                 ),
+                _SidebarItem(
+                  icon: Icons.assignment_late_outlined,
+                  label: 'سجل الأعمال التصحيحية',
+                  isActive:
+                      activeSection == SidebarSection.correctiveActionsLog,
+                  onTap: () =>
+                      onSelectSection(SidebarSection.correctiveActionsLog),
+                ),
+                if (onOpenServerSettings != null)
+                  _SidebarItem(
+                    icon: Icons.dns_outlined,
+                    label: 'إعدادات السيرفر والمزامنة',
+                    isActive: false,
+                    onTap: onOpenServerSettings!,
+                  ),
               ],
             ),
           ),

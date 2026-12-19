@@ -8,6 +8,7 @@ class CreateOrLoadAuditUseCase {
   Future<AuditWithQuestions> create({
     required int auditorId,
     required String auditorName,
+    String auditorUsername = '',
     required int departmentId,
     required String departmentName,
     required int processId,
@@ -18,6 +19,7 @@ class CreateOrLoadAuditUseCase {
     return repository.createAudit(
       auditorId: auditorId,
       auditorName: auditorName,
+      auditorUsername: auditorUsername,
       departmentId: departmentId,
       departmentName: departmentName,
       processId: processId,

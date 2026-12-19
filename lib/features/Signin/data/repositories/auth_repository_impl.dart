@@ -26,4 +26,14 @@ class AuthRepositoryImpl implements AuthRepository {
     }
     return user;
   }
+
+  @override
+  Future<UserEntity?> getSavedSession() {
+    return localDataSource.getSavedSessionUser();
+  }
+
+  @override
+  Future<void> logout() {
+    return localDataSource.clearSession();
+  }
 }
